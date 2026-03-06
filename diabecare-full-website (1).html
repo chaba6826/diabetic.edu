@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiabeCare — Diabetes Education Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&family=Merriweather:wght@300;400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --med-red:     #e63946;
+  --med-red2:    #c1121f;
+  --med-blue:    #0077b6;
+  --med-blue2:   #023e8a;
+  --med-blue3:   #48cae4;
+  --med-green:   #2d9e6b;
+  --med-teal:    #0096a0;
+  --white:       #ffffff;
+  --off-white:   #f0f4f8;
+  --light-blue:  #e8f4fd;
+  --light-red:   #fff0f1;
+  --ink:         #0a1628;
+  --slate:       #1e3a5f;
+  --muted:       #4a6785;
+  --border:      #bdd5ea;
+  --shadow:      0 8px 32px rgba(0,119,182,.13);
+  --shadow-lg:   0 20px 60px rgba(0,119,182,.20);
+  --r: 16px; --r-sm: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--off-white);color:var(--ink);line-height:1.7;overflow-x:hidden}
+
+/* ── MEDICAL CROSS PATTERN ── */
+.med-pattern {
+  background-color: var(--med-blue2);
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  position:relative;
+}
+.med-pattern::before {
+  content:'';
+  position:absolute;inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M25 10h10v15h15v10H35v15H25V35H10V25h15z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events:none;
+}
+
+/* ECG pulse SVG decoration */
+.ecg-bar {
+  width:100%;height:52px;overflow:hidden;
+  position:relative;
+}
+.ecg-bar svg { width:100%;height:100%; }
+
+/* ── NAV ── */
+#nav {
+  position:fixed;top:0;left:0;right:0;z-index:300;
+  height:68px;
+  background:linear-gradient(90deg, var(--med-blue2) 0%, var(--med-blue) 100%);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 5vw;
+  box-shadow:0 2px 20px rgba(0,0,0,.25);
+}
+.logo-wrap { display:flex;align-items:center;gap:12px;text-decoration:none;cursor:pointer }
+.logo-cross {
+  width:40px;height:40px;background:var(--med-red);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;box-shadow:0 2px 10px rgba(230,57,70,.5);
+  flex-shrink:0;
+}
+.logo-name { font-family:'Merriweather',serif;font-size:1.35rem;font-weight:700;color:#fff }
+.logo-name span { color:#48cae4 }
+.logo-tagline { font-size:.65rem;color:rgba(255,255,255,.55);letter-spacing:.08em;text-transform:uppercase;display:block;margin-top:-2px }
+
+.nav-menu { display:flex;align-items:center;gap:2px;list-style:none }
+.nav-menu a {
+  text-decoration:none;color:rgba(255,255,255,.75);
+  font-weight:600;font-size:.82rem;letter-spacing:.02em;
+  padding:8px 14px;border-radius:8px;transition:all .2s;cursor:pointer;
+  display:flex;align-items:center;gap:5px;
+}
+.nav-menu a:hover,.nav-menu a.active {
+  background:rgba(255,255,255,.15);color:#fff;
+}
+.nav-emergency {
+  background:var(--med-red)!important;color:#fff!important;
+  border-radius:20px!important;padding:7px 18px!important;
+  box-shadow:0 2px 10px rgba(230,57,70,.4)!important;
+}
+.nav-toggle{display:none;background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer}
+
+/* ── PAGE SYSTEM ── */
+.page{display:none;padding-top:68px}
+.page.active{display:block}
+
+/* ── HERO SECTION ── */
+.hero-wrap {
+  background:linear-gradient(135deg, var(--med-blue2) 0%, #01497c 50%, var(--med-blue) 100%);
+  position:relative;overflow:hidden;
+  padding:72px 5vw 0;
+  min-height:calc(100vh - 68px);
+  display:flex;flex-direction:column;
+}
+.hero-wrap::before {
+  content:'';position:absolute;inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Cpath d='M34 14h12v20h20v12H46v20H34V46H14V34h20z'/%3E%3C/g%3E%3C/svg%3E");
+  pointer-events:none;
+}
+.hero-grid {
+  display:grid;grid-template-columns:1fr 1fr;gap:48px;
+  align-items:center;flex:1;position:relative;z-index:1;
+  padding-bottom:48px;
+}
+.hero-badge {
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(230,57,70,.25);border:1px solid rgba(230,57,70,.5);
+  color:#ff8a92;padding:6px 16px;border-radius:24px;
+  font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:20px;
+}
+.hero-h1 {
+  font-family:'Merriweather',serif;
+  font-size:clamp(2rem,4.5vw,3.4rem);font-weight:700;
+  color:#fff;line-height:1.15;margin-bottom:18px;
+}
+.hero-h1 .highlight { color:#48cae4 }
+.hero-desc { font-size:1rem;color:rgba(255,255,255,.7);margin-bottom:32px;max-width:500px;line-height:1.7 }
+.hero-btns { display:flex;gap:14px;flex-wrap:wrap;margin-bottom:40px }
+.btn-red {
+  background:var(--med-red);color:#fff;padding:13px 28px;
+  border-radius:32px;font-weight:800;font-size:.9rem;
+  text-decoration:none;border:none;cursor:pointer;
+  box-shadow:0 6px 20px rgba(230,57,70,.45);
+  transition:transform .2s,box-shadow .2s;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn-red:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(230,57,70,.55)}
+.btn-outline-white {
+  background:transparent;border:2px solid rgba(255,255,255,.4);
+  color:#fff;padding:13px 28px;border-radius:32px;
+  font-weight:700;font-size:.9rem;cursor:pointer;
+  transition:all .2s;display:inline-flex;align-items:center;gap:8px;
+}
+.btn-outline-white:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+
+/* Vital signs ticker */
+.vitals-ticker {
+  display:flex;gap:20px;flex-wrap:wrap;
+}
+.vital-chip {
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  border-radius:40px;padding:7px 16px;
+  display:flex;align-items:center;gap:8px;color:#fff;font-size:.82rem;
+}
+.vital-dot { width:8px;height:8px;border-radius:50%;flex-shrink:0 }
+.vd-green{background:#4ade80;box-shadow:0 0 6px #4ade80}
+.vd-blue{background:#48cae4;box-shadow:0 0 6px #48cae4}
+.vd-red{background:#ff6b6b;box-shadow:0 0 6px #ff6b6b;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.vital-val{font-weight:800;font-family:'JetBrains Mono',monospace;font-size:.9rem}
+
+/* Right side cards */
+.hero-right-panel { display:flex;flex-direction:column;gap:16px }
+.med-monitor-card {
+  background:rgba(255,255,255,.08);backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.15);border-radius:18px;
+  padding:20px 22px;
+}
+.mmc-title {
+  color:rgba(255,255,255,.6);font-size:.75rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.mmc-title .live-dot {
+  width:7px;height:7px;background:#4ade80;border-radius:50%;
+  animation:blink 1.2s infinite;
+}
+.glucose-display {
+  display:flex;align-items:center;gap:20px;
+}
+.glucose-ring {
+  width:80px;height:80px;position:relative;flex-shrink:0;
+}
+.glucose-ring svg{width:100%;height:100%}
+.glucose-ring .ring-val {
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.ring-number{font-size:1.1rem;font-weight:900;color:#fff;line-height:1}
+.ring-unit{font-size:.6rem;color:rgba(255,255,255,.5);font-weight:600}
+.glucose-info { color:#fff }
+.glucose-info .gi-label{font-size:.75rem;color:rgba(255,255,255,.55)}
+.glucose-info .gi-status{font-size:.82rem;background:rgba(74,222,128,.2);color:#4ade80;padding:3px 12px;border-radius:10px;font-weight:700;display:inline-block;margin-top:4px}
+.glucose-info .gi-status.warn{background:rgba(251,191,36,.2);color:#fbbf24}
+
+.ecg-mini { height:50px;margin-top:12px;position:relative }
+.ecg-mini svg{width:100%;height:100%}
+
+.metrics-row { display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:4px }
+.metric-box {
+  background:rgba(255,255,255,.07);border-radius:10px;
+  padding:12px;text-align:center;
+}
+.metric-box .m-icon{font-size:1.1rem;margin-bottom:4px}
+.metric-box .m-val{font-size:.9rem;font-weight:800;color:#fff;font-family:'JetBrains Mono',monospace}
+.metric-box .m-label{font-size:.65rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.05em}
+
+/* ECG bottom strip */
+.ecg-bottom {
+  background:rgba(0,0,0,.2);border-top:1px solid rgba(255,255,255,.08);
+  padding:0;height:56px;overflow:hidden;position:relative;
+}
+.ecg-bottom svg{width:200%;height:100%;animation:scrollEcg 6s linear infinite}
+@keyframes scrollEcg{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── QUICK NAV STRIP ── */
+.qnav-strip {
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:#fff;border-bottom:1px solid var(--border);
+}
+.qnav-btn {
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:22px 16px;cursor:pointer;border:none;background:none;
+  border-right:1px solid var(--border);transition:all .2s;
+  text-align:center;text-decoration:none;
+}
+.qnav-btn:last-child{border-right:none}
+.qnav-btn:hover{background:var(--light-blue)}
+.qnav-icon-wrap {
+  width:48px;height:48px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;transition:transform .2s;
+}
+.qnav-btn:hover .qnav-icon-wrap{transform:scale(1.1)}
+.qi1{background:linear-gradient(135deg,#e8f4fd,#bde0f7)}
+.qi2{background:linear-gradient(135deg,#fff0f1,#ffc9cc)}
+.qi3{background:linear-gradient(135deg,#e8fbff,#b3eaf7)}
+.qi4{background:linear-gradient(135deg,#f0fff4,#b3e8cc)}
+.qnav-btn h4{font-weight:800;color:var(--ink);font-size:.85rem}
+.qnav-btn p{font-size:.72rem;color:var(--muted)}
+
+/* ── SHARED SECTION STYLES ── */
+.sec{padding:76px 5vw}
+.sec-eyebrow {
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--med-blue);margin-bottom:10px;
+}
+.sec-eyebrow::before{content:'';width:24px;height:2px;background:var(--med-red);border-radius:2px}
+.sec-h2 {
+  font-family:'Merriweather',serif;
+  font-size:clamp(1.7rem,3.5vw,2.5rem);font-weight:700;
+  line-height:1.2;color:var(--ink);margin-bottom:12px;
+}
+.sec-h2 em{font-style:normal;color:var(--med-blue)}
+.sec-sub{font-size:.97rem;color:var(--muted);max-width:560px}
+
+/* ── HOME INTRO ── */
+.intro-section{background:#fff}
+.intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:start;margin-top:44px}
+.intro-body p{color:var(--slate);font-size:.96rem;margin-bottom:14px;line-height:1.8}
+.fact-cards{display:flex;flex-direction:column;gap:12px;margin-top:24px}
+.fact-card{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:16px 18px;border-radius:var(--r-sm);
+  border-left:4px solid var(--med-blue);
+  background:var(--light-blue);
+}
+.fact-card .fc-icon{font-size:1.4rem;flex-shrink:0;margin-top:2px}
+.fact-card h5{font-weight:800;color:var(--ink);font-size:.875rem;margin-bottom:2px}
+.fact-card p{font-size:.8rem;color:var(--muted)}
+
+.complication-heading{font-family:'Merriweather',serif;font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.comp-tile{
+  background:var(--off-white);border-radius:var(--r-sm);
+  border:1px solid var(--border);padding:18px 16px;text-align:center;
+  transition:box-shadow .2s;
+}
+.comp-tile:hover{box-shadow:var(--shadow)}
+.comp-tile .ct-icon{font-size:1.8rem;margin-bottom:8px}
+.comp-tile h4{font-weight:800;color:var(--ink);font-size:.85rem;margin-bottom:4px}
+.comp-tile p{font-size:.72rem;color:var(--muted)}
+
+/* Medical stats bar */
+.stats-bar{
+  background:linear-gradient(90deg,var(--med-blue2),var(--med-blue));
+  padding:32px 5vw;display:flex;gap:0;
+  position:relative;overflow:hidden;
+}
+.stats-bar::before{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M25 10h10v15h15v10H35v15H25V35H10V25h15z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.stat-item{flex:1;text-align:center;position:relative;z-index:1;padding:0 20px;border-right:1px solid rgba(255,255,255,.1)}
+.stat-item:last-child{border-right:none}
+.stat-n{font-family:'Merriweather',serif;font-size:2.2rem;font-weight:700;color:#48cae4}
+.stat-l{font-size:.75rem;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+
+/* ── EDUCATION ── */
+#page-education{background:var(--off-white)}
+.page-hero-med{
+  background:linear-gradient(135deg,var(--med-blue2) 0%, #014f86 100%);
+  padding:64px 5vw 52px;position:relative;overflow:hidden;
+}
+.page-hero-med::before{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Cpath d='M34 14h12v20h20v12H46v20H34V46H14V34h20z'/%3E%3C/g%3E%3C/svg%3E");
+  pointer-events:none;
+}
+.page-hero-med .sec-eyebrow{color:#48cae4}
+.page-hero-med .sec-eyebrow::before{background:#48cae4}
+.page-hero-med .sec-h2{color:#fff}
+.page-hero-med .sec-sub{color:rgba(255,255,255,.65)}
+.med-search-bar{
+  margin-top:28px;max-width:500px;position:relative;
+}
+.med-search-bar input{
+  width:100%;padding:13px 50px 13px 20px;
+  border-radius:32px;border:2px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.12);color:#fff;
+  font-family:'Nunito',sans-serif;font-size:.9rem;outline:none;
+  transition:border-color .2s;
+}
+.med-search-bar input::placeholder{color:rgba(255,255,255,.4)}
+.med-search-bar input:focus{border-color:rgba(255,255,255,.5)}
+.med-search-bar .si{position:absolute;right:18px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.4);pointer-events:none}
+
+.cat-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:22px 5vw;background:#fff;border-bottom:1px solid var(--border)}
+.cat-tab{padding:7px 18px;border-radius:20px;border:2px solid var(--border);background:#fff;font-weight:700;font-size:.8rem;cursor:pointer;color:var(--muted);transition:all .2s}
+.cat-tab.active,.cat-tab:hover{background:var(--med-blue);border-color:var(--med-blue);color:#fff}
+
+.edu-cards-wrap{padding:44px 5vw}
+.edu-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:22px}
+.edu-article-card{
+  background:#fff;border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--border);cursor:pointer;
+  transition:transform .25s,box-shadow .25s;
+}
+.edu-article-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.eac-top{height:175px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative}
+.eac-top .eac-badge{position:absolute;top:12px;left:12px;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:rgba(255,255,255,.9);color:var(--med-blue);padding:3px 12px;border-radius:12px}
+.eac-top.ct1{background:linear-gradient(135deg,#daeeff,#9ecfef)}
+.eac-top.ct2{background:linear-gradient(135deg,#ffe0e2,#ffb0b5)}
+.eac-top.ct3{background:linear-gradient(135deg,#dfffee,#a8f0cd)}
+.eac-top.ct4{background:linear-gradient(135deg,#fff4dd,#ffd98a)}
+.eac-top.ct5{background:linear-gradient(135deg,#f0e8ff,#cfb3ff)}
+.eac-top.ct6{background:linear-gradient(135deg,#ddf8ff,#96e6ff)}
+.eac-top.ct7{background:linear-gradient(135deg,#ffe8dd,#ffb899)}
+.eac-top.ct8{background:linear-gradient(135deg,#f0fde4,#b7f5a6)}
+.eac-body{padding:20px 22px}
+.eac-body h3{font-family:'Merriweather',serif;font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:7px}
+.eac-body p{font-size:.835rem;color:var(--muted);line-height:1.65}
+.eac-footer{padding:12px 22px;border-top:1px solid var(--border);background:var(--off-white);display:flex;align-items:center;justify-content:space-between}
+.read-link{font-size:.8rem;font-weight:800;color:var(--med-blue);background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:5px}
+.read-link::after{content:'→';transition:transform .2s}
+.read-link:hover::after{transform:translateX(4px)}
+.eac-meta{font-size:.72rem;color:var(--muted)}
+
+.edu-detail-panel{display:none;background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:40px;margin-bottom:28px}
+.edu-detail-panel.open{display:block;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.back-btn{display:flex;align-items:center;gap:6px;background:none;border:none;color:var(--med-blue);font-weight:800;cursor:pointer;font-size:.875rem;margin-bottom:20px}
+.back-btn::before{content:'←';transition:transform .2s}
+.back-btn:hover::before{transform:translateX(-4px)}
+.edu-detail-panel h2{font-family:'Merriweather',serif;font-size:1.8rem;color:var(--ink);margin-bottom:18px}
+.edu-detail-panel p{color:var(--slate);margin-bottom:13px;line-height:1.8;font-size:.95rem}
+.edu-detail-panel h4{font-weight:800;color:var(--ink);margin:18px 0 9px}
+.edu-detail-panel ul{padding-left:18px;color:var(--slate)}
+.edu-detail-panel ul li{margin-bottom:7px;font-size:.95rem;line-height:1.65}
+.info-block{background:var(--light-blue);border-left:4px solid var(--med-blue);border-radius:0 10px 10px 0;padding:14px 18px;margin:16px 0}
+.info-block p{color:var(--med-blue);font-size:.88rem;margin:0;font-weight:600}
+.warn-block{background:#fff8e1;border-left:4px solid #f59e0b;border-radius:0 10px 10px 0;padding:14px 18px;margin:16px 0}
+.warn-block p{color:#7c5000;font-size:.88rem;margin:0}
+.danger-block{background:var(--light-red);border-left:4px solid var(--med-red);border-radius:0 10px 10px 0;padding:14px 18px;margin:16px 0}
+.danger-block p{color:#8b0000;font-size:.88rem;margin:0}
+
+/* ── DIET ── */
+#page-diet{background:var(--off-white)}
+.diet-hero-med{
+  background:linear-gradient(135deg,#004e89 0%, #006eb8 100%);
+  padding:64px 5vw 52px;position:relative;overflow:hidden;
+}
+.diet-hero-med::before{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M34 14h12v20h20v12H46v20H34V46H14V34h20z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.diet-hero-med .sec-eyebrow{color:#48cae4}
+.diet-hero-med .sec-eyebrow::before{background:#48cae4}
+.diet-hero-med .sec-h2{color:#fff}
+.diet-hero-med .sec-sub{color:rgba(255,255,255,.65)}
+
+.diet-tab-row{display:flex;background:#fff;border-bottom:2px solid var(--border);padding:0 5vw;overflow-x:auto}
+.dtab{padding:18px 22px;font-weight:800;font-size:.82rem;border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--muted);transition:all .2s;white-space:nowrap}
+.dtab.active,.dtab:hover{color:var(--med-blue);border-bottom-color:var(--med-blue)}
+
+.diet-content{padding:44px 5vw}
+.dpanel{display:none}
+.dpanel.active{display:block;animation:fadeUp .35s ease}
+.diet-plan-tip{
+  background:linear-gradient(90deg,var(--med-blue),#0096c7);
+  border-radius:var(--r);padding:22px 28px;color:#fff;
+  display:flex;gap:16px;align-items:flex-start;margin-bottom:32px;
+}
+.dpt-icon{font-size:1.8rem;flex-shrink:0}
+.dpt-content h4{font-weight:800;margin-bottom:4px}
+.dpt-content p{font-size:.875rem;opacity:.85}
+
+.meal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-bottom:36px}
+.meal-card-med{background:#fff;border-radius:var(--r);border:1px solid var(--border);overflow:hidden;transition:box-shadow .2s}
+.meal-card-med:hover{box-shadow:var(--shadow)}
+.mcm-header{padding:14px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.mcm-header .mh-icon{font-size:1.3rem}
+.mcm-header h4{font-weight:800;color:var(--ink);font-size:.88rem}
+.mcm-header span{font-size:.72rem;color:var(--muted)}
+.mcm-items{padding:6px 0}
+.mci{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;font-size:.82rem}
+.mci:not(:last-child){border-bottom:1px solid var(--border)}
+.mci-name{color:var(--ink);font-weight:600}
+.mci-badges{display:flex;gap:6px;align-items:center}
+.mci-cal{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--med-blue);font-weight:500}
+.mci-gi{font-size:.65rem;padding:2px 7px;border-radius:6px;font-weight:800}
+.gi-l{background:#dfffee;color:#1a7a4a}
+.gi-m{background:#fff4dd;color:#8a5a00}
+
+.food-guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:28px}
+.fgg-card{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:22px}
+.fgg-card h4{font-weight:800;color:var(--ink);margin-bottom:16px;display:flex;align-items:center;gap:8px;font-size:.95rem}
+.fgg-items{display:flex;flex-direction:column;gap:9px}
+.fgi{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;font-size:.84rem;font-weight:600}
+.fgi.good{background:#f0fff8;color:var(--med-green)}
+.fgi.bad{background:var(--light-red);color:var(--med-red2)}
+.fgi-ico{font-size:1rem;flex-shrink:0}
+
+.portion-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:20px}
+.portion-tile{background:#fff;border-radius:var(--r-sm);border:1px solid var(--border);padding:18px;text-align:center;transition:border-color .2s}
+.portion-tile:hover{border-color:var(--med-blue)}
+.portion-tile .pt-icon{font-size:1.8rem;margin-bottom:8px}
+.portion-tile h5{font-weight:800;color:var(--ink);margin-bottom:4px;font-size:.875rem}
+.portion-tile p{font-size:.78rem;color:var(--muted);line-height:1.55}
+
+/* ── INSULIN ── */
+#page-insulin{background:var(--off-white)}
+.insulin-hero-med{
+  background:linear-gradient(135deg,#03045e 0%,#023e8a 60%,#0077b6 100%);
+  padding:64px 5vw 52px;position:relative;overflow:hidden;
+}
+.insulin-hero-med::before{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M34 14h12v20h20v12H46v20H34V46H14V34h20z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.insulin-hero-med .sec-eyebrow{color:#90e0ef}
+.insulin-hero-med .sec-eyebrow::before{background:#90e0ef}
+.insulin-hero-med .sec-h2{color:#fff}
+.insulin-hero-med .sec-sub{color:rgba(255,255,255,.65)}
+
+.insulin-body{padding:44px 5vw}
+.insulin-types-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:52px}
+.ins-type-card{background:#fff;border-radius:var(--r);border:2px solid var(--border);padding:22px;transition:all .25s;text-align:center}
+.ins-type-card:hover{border-color:var(--med-blue);box-shadow:var(--shadow)}
+.itc-icon{font-size:2rem;margin-bottom:10px}
+.itc-label{font-size:.68rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--med-blue);margin-bottom:6px}
+.itc-name{font-weight:800;color:var(--ink);font-size:.95rem;margin-bottom:6px}
+.itc-onset{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);background:var(--off-white);padding:4px 10px;border-radius:8px;display:inline-block}
+.itc-color{width:40px;height:4px;border-radius:2px;margin:10px auto 0}
+
+.steps-heading{font-family:'Merriweather',serif;font-size:1.4rem;font-weight:700;color:var(--ink);margin-bottom:24px;display:flex;align-items:center;gap:10px}
+.steps-heading::before{content:'';display:inline-block;width:4px;height:24px;background:var(--med-red);border-radius:2px}
+.injection-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-bottom:48px}
+.inj-step{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:22px;transition:all .25s}
+.inj-step:hover{border-color:var(--med-blue);transform:translateY(-3px);box-shadow:var(--shadow)}
+.inj-num{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--med-blue2),var(--med-blue));color:#fff;font-weight:900;font-size:.9rem;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.inj-step h4{font-weight:800;color:var(--ink);margin-bottom:6px;font-size:.9rem}
+.inj-step p{font-size:.8rem;color:var(--muted);line-height:1.65}
+
+.sites-block{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:28px;margin-bottom:28px}
+.sites-block h3{font-family:'Merriweather',serif;font-size:1.1rem;font-weight:700;color:var(--ink);margin-bottom:6px}
+.sites-block p.sb-sub{font-size:.85rem;color:var(--muted);margin-bottom:20px}
+.sites-grid-med{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.site-tile{background:var(--off-white);border-radius:var(--r-sm);border:1px solid var(--border);padding:18px;text-align:center;transition:box-shadow .2s}
+.site-tile:hover{box-shadow:var(--shadow)}
+.site-tile .st-ico{font-size:1.8rem;margin-bottom:8px}
+.site-tile h5{font-weight:800;color:var(--ink);font-size:.84rem;margin-bottom:5px}
+.site-tile p{font-size:.74rem;color:var(--muted);line-height:1.5}
+.absorb-badge{display:inline-block;font-size:.68rem;font-weight:800;padding:2px 9px;border-radius:8px;margin-top:7px}
+.ab-fast{background:#dfffee;color:#1a7a4a}
+.ab-med{background:#fff4dd;color:#8a5a00}
+.ab-slow{background:#daeeff;color:#0050a0}
+
+.storage-grid-med{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.stor-card{background:#fff;border-radius:var(--r-sm);border:1px solid var(--border);padding:18px;transition:box-shadow .2s}
+.stor-card:hover{box-shadow:var(--shadow)}
+.stor-card .sc-ico{font-size:1.5rem;margin-bottom:8px}
+.stor-card h5{font-weight:800;color:var(--ink);font-size:.84rem;margin-bottom:4px}
+.stor-card p{font-size:.77rem;color:var(--muted);line-height:1.55}
+
+/* ── MEDICINE ── */
+#page-medicine{background:var(--off-white)}
+.med-page-hero{
+  background:linear-gradient(135deg,#10002b 0%,#240046 50%,#3c096c 100%);
+  padding:64px 5vw 52px;position:relative;overflow:hidden;
+}
+.med-page-hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Cpath d='M34 14h12v20h20v12H46v20H34V46H14V34h20z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.med-page-hero .sec-eyebrow{color:#c77dff}
+.med-page-hero .sec-eyebrow::before{background:#c77dff}
+.med-page-hero .sec-h2{color:#fff}
+.med-page-hero .sec-sub{color:rgba(255,255,255,.65)}
+
+.med-filter-row{display:flex;gap:8px;flex-wrap:wrap;padding:20px 5vw;background:#fff;border-bottom:1px solid var(--border)}
+.mfbtn{padding:7px 18px;border-radius:20px;border:2px solid var(--border);background:#fff;font-weight:800;font-size:.78rem;cursor:pointer;color:var(--muted);transition:all .2s}
+.mfbtn.active,.mfbtn:hover{background:var(--med-blue);border-color:var(--med-blue);color:#fff}
+
+.med-cards-wrap{padding:40px 5vw}
+.med-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px}
+.drug-card{background:#fff;border-radius:var(--r);border:1px solid var(--border);overflow:hidden;transition:transform .25s,box-shadow .25s}
+.drug-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.drug-head{padding:20px 22px;border-bottom:1px solid var(--border);display:flex;gap:14px;align-items:flex-start}
+.drug-icon-ring{
+  width:50px;height:50px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;flex-shrink:0;
+}
+.di1{background:linear-gradient(135deg,#e0f0ff,#b3d8f7)}
+.di2{background:linear-gradient(135deg,#fff0dd,#ffd9a0)}
+.di3{background:linear-gradient(135deg,#e8ffe8,#b3f0b3)}
+.di4{background:linear-gradient(135deg,#fff0f1,#ffc9cc)}
+.di5{background:linear-gradient(135deg,#f0e8ff,#cfb3ff)}
+.di6{background:linear-gradient(135deg,#e0f9ff,#99e8ff)}
+.drug-head h3{font-weight:800;color:var(--ink);font-size:.97rem;margin-bottom:2px}
+.drug-head .dh-generic{font-size:.73rem;color:var(--muted)}
+.drug-type-badge{display:inline-block;font-size:.66rem;font-weight:800;padding:2px 9px;border-radius:8px;margin-top:5px;letter-spacing:.04em;text-transform:uppercase}
+.dtb-oral{background:#e0f0ff;color:#0050a0}
+.dtb-inject{background:#fff4dd;color:#8a5a00}
+.dtb-insulin{background:#ffe0e2;color:#8b0000}
+.drug-body{padding:18px 22px}
+.drug-row{display:flex;gap:10px;margin-bottom:11px;font-size:.84rem}
+.drug-row .dri{flex-shrink:0;font-size:.95rem;margin-top:1px}
+.drug-row strong{color:var(--ink)}
+.drug-row span{color:var(--muted)}
+.drug-caution{background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:11px 13px;display:flex;gap:8px;align-items:flex-start;font-size:.79rem;color:#6b4f00;margin-top:12px}
+.drug-tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px}
+.drug-tags span{font-size:.7rem;background:var(--off-white);color:var(--muted);padding:2px 9px;border-radius:8px;border:1px solid var(--border)}
+
+/* ── GOAL ── */
+#page-goal{background:var(--off-white)}
+.goal-hero-med{
+  background:linear-gradient(135deg,var(--med-blue2) 0%,#014f86 60%,#0077b6 100%);
+  padding:72px 5vw 60px;text-align:center;position:relative;overflow:hidden;
+}
+.goal-hero-med::before{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.025'%3E%3Cpath d='M34 14h12v20h20v12H46v20H34V46H14V34h20z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.goal-hero-med .sec-eyebrow{color:#48cae4;justify-content:center}
+.goal-hero-med .sec-eyebrow::before{background:#48cae4}
+.goal-hero-med .sec-h2{color:#fff;text-align:center;max-width:700px;margin:0 auto 14px}
+.goal-hero-med .sec-sub{color:rgba(255,255,255,.65);text-align:center;margin:0 auto}
+
+.goals-grid-med{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:52px 5vw 0}
+.goal-card-med{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:28px;transition:box-shadow .2s;position:relative;overflow:hidden}
+.goal-card-med:hover{box-shadow:var(--shadow)}
+.goal-card-med::before{content:attr(data-num);position:absolute;top:-10px;right:16px;font-family:'Merriweather',serif;font-size:5rem;font-weight:700;color:var(--border);line-height:1}
+.goal-card-med .gc-icon{font-size:1.8rem;margin-bottom:12px}
+.goal-card-med h3{font-family:'Merriweather',serif;font-size:1.05rem;font-weight:700;color:var(--ink);margin-bottom:8px}
+.goal-card-med p{font-size:.84rem;color:var(--muted);line-height:1.7}
+
+.features-sec{padding:52px 5vw}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:36px}
+.feat-tile{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:26px;transition:border-color .2s}
+.feat-tile:hover{border-color:var(--med-blue)}
+.feat-tile .ft-icon{font-size:1.7rem;margin-bottom:10px}
+.feat-tile h4{font-weight:800;color:var(--ink);margin-bottom:7px;font-size:.9rem}
+.feat-tile p{font-size:.8rem;color:var(--muted);line-height:1.65}
+
+.impact-strip{
+  background:linear-gradient(135deg,var(--med-red2),var(--med-red));
+  padding:56px 5vw;text-align:center;position:relative;overflow:hidden;
+}
+.impact-strip::before{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M34 14h12v20h20v12H46v20H34V46H14V34h20z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.impact-strip h2{font-family:'Merriweather',serif;font-size:2rem;color:#fff;font-weight:700;margin-bottom:12px;position:relative;z-index:1}
+.impact-strip p{color:rgba(255,255,255,.75);max-width:520px;margin:0 auto 36px;font-size:.95rem;position:relative;z-index:1}
+.impact-nums{display:flex;justify-content:center;gap:52px;flex-wrap:wrap;position:relative;z-index:1}
+.in-item{color:#fff;text-align:center}
+.in-n{font-family:'Merriweather',serif;font-size:2.6rem;font-weight:700;color:#ffe0e2}
+.in-l{font-size:.72rem;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.07em}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--med-blue2);
+  background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M34 14h12v20h20v12H46v20H34V46H14V34h20z'/%3E%3C/g%3E%3C/svg%3E");
+  color:rgba(255,255,255,.65);padding:56px 5vw 28px;
+}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:44px}
+.foot-brand-logo{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.fbl-cross{width:36px;height:36px;background:var(--med-red);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.fbl-name{font-family:'Merriweather',serif;font-size:1.3rem;font-weight:700;color:#fff}
+.fbl-name span{color:#48cae4}
+.foot-desc{font-size:.84rem;color:rgba(255,255,255,.45);line-height:1.75;max-width:270px}
+.foot-col h5{color:#fff;font-weight:800;margin-bottom:14px;font-size:.85rem;letter-spacing:.03em}
+.foot-col ul{list-style:none}
+.foot-col ul li{margin-bottom:9px}
+.foot-col ul a{color:rgba(255,255,255,.45);text-decoration:none;font-size:.84rem;transition:color .2s;cursor:pointer}
+.foot-col ul a:hover{color:#48cae4}
+.foot-disclaimer{background:rgba(255,255,255,.05);border-left:3px solid rgba(72,202,228,.5);border-radius:0 8px 8px 0;padding:13px 16px;margin-bottom:28px;font-size:.76rem;color:rgba(255,255,255,.4)}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:.75rem;color:rgba(255,255,255,.3)}
+.foot-bottom .med-badge{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);padding:5px 12px;border-radius:16px;font-size:.72rem;color:rgba(255,255,255,.4)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  .hero-grid{grid-template-columns:1fr;padding-bottom:60px}
+  .hero-right-panel{display:none}
+  .qnav-strip{grid-template-columns:repeat(2,1fr)}
+  .intro-grid{grid-template-columns:1fr}
+  .comp-grid{grid-template-columns:repeat(3,1fr)}
+  .goals-grid-med{grid-template-columns:repeat(2,1fr)}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .nav-menu{display:none}
+  .nav-toggle{display:block}
+  #nav.open .nav-menu{display:flex;flex-direction:column;position:fixed;top:68px;left:0;right:0;background:var(--med-blue2);padding:16px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .qnav-strip{grid-template-columns:1fr 1fr}
+  .food-guide-grid{grid-template-columns:1fr}
+  .goals-grid-med{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+  .impact-nums{gap:28px}
+  .comp-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav id="nav">
+  <div class="logo-wrap" onclick="showPage('home')">
+    <div class="logo-cross">✚</div>
+    <div>
+      <div class="logo-name">Diabe<span>Care</span></div>
+      <div class="logo-tagline">Diabetes Education Platform</div>
+    </div>
+  </div>
+  <ul class="nav-menu" id="navMenu">
+    <li><a onclick="showPage('home')" class="active" id="nl-home">🏠 Home</a></li>
+    <li><a onclick="showPage('education')" id="nl-education">📚 Education</a></li>
+    <li><a onclick="showPage('diet')" id="nl-diet">🥗 Diet Plan</a></li>
+    <li><a onclick="showPage('insulin')" id="nl-insulin">💉 Insulin</a></li>
+    <li><a onclick="showPage('medicine')" id="nl-medicine">💊 Medicines</a></li>
+    <li><a onclick="showPage('goal')" id="nl-goal">🎯 Our Goal</a></li>
+  </ul>
+  <button class="nav-toggle" onclick="toggleNav()">☰</button>
+</nav>
+
+<!-- ═══════════════════════ PAGE: HOME ═══════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- Hero -->
+  <div class="hero-wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badge">✚ Trusted Medical Education Center</div>
+        <h1 class="hero-h1">Managing Diabetes<br>Starts with<br><span class="highlight">Better Knowledge</span></h1>
+        <p class="hero-desc">A comprehensive medical platform providing evidence-based diabetes education, diet plans, insulin guidance, and medication information — all in one trusted place.</p>
+        <div class="hero-btns">
+          <button class="btn-red" onclick="showPage('education')">📚 Explore Education</button>
+          <button class="btn-outline-white" onclick="showPage('diet')">🥗 Diet Plans</button>
+        </div>
+        <div class="vitals-ticker">
+          <div class="vital-chip"><div class="vital-dot vd-green"></div><span>Normal</span> <span class="vital-val">108 mg/dL</span></div>
+          <div class="vital-chip"><div class="vital-dot vd-blue"></div><span>HbA1c</span> <span class="vital-val">6.8%</span></div>
+          <div class="vital-chip"><div class="vital-dot vd-red"></div><span>Live Platform</span></div>
+        </div>
+      </div>
+      <div class="hero-right-panel">
+        <div class="med-monitor-card">
+          <div class="mmc-title"><div class="live-dot"></div>Patient Dashboard — Today</div>
+          <div class="glucose-display">
+            <div class="glucose-ring">
+              <svg viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="8"/>
+                <circle cx="40" cy="40" r="34" fill="none" stroke="#48cae4" stroke-width="8"
+                  stroke-dasharray="148 213" stroke-dashoffset="53" stroke-linecap="round"
+                  transform="rotate(-90 40 40)"/>
+              </svg>
+              <div class="ring-val">
+                <div class="ring-number">108</div>
+                <div class="ring-unit">mg/dL</div>
+              </div>
+            </div>
+            <div class="glucose-info">
+              <div class="gi-label">Fasting Blood Glucose</div>
+              <div style="font-size:1.2rem;font-weight:900;color:#fff;margin:4px 0">✓ In Range</div>
+              <div class="gi-status">Normal — 80–130 target</div>
+            </div>
+          </div>
+          <div class="ecg-mini">
+            <svg viewBox="0 0 400 50" preserveAspectRatio="none">
+              <polyline points="0,35 30,35 40,35 45,10 50,45 55,20 60,35 100,35 110,35 115,8 120,46 125,18 130,35 170,35 180,35 185,8 190,46 195,18 200,35 250,35 260,35 265,10 270,45 275,20 280,35 320,35 330,35 335,8 340,46 345,18 350,35 400,35"
+                fill="none" stroke="#48cae4" stroke-width="1.5" opacity="0.8"/>
+            </svg>
+          </div>
+        </div>
+        <div class="med-monitor-card">
+          <div class="mmc-title">📋 Today's Health Checklist</div>
+          <div class="metrics-row">
+            <div class="metric-box"><div class="m-icon">💊</div><div class="m-val">✓</div><div class="m-label">Medication</div></div>
+            <div class="metric-box"><div class="m-icon">🚶</div><div class="m-val">30m</div><div class="m-label">Walking</div></div>
+            <div class="metric-box"><div class="m-icon">🦶</div><div class="m-val">✓</div><div class="m-label">Foot Check</div></div>
+            <div class="metric-box"><div class="m-icon">🥗</div><div class="m-val">✓</div><div class="m-label">Diet</div></div>
+            <div class="metric-box"><div class="m-icon">💧</div><div class="m-val">6/8</div><div class="m-label">Water</div></div>
+            <div class="metric-box"><div class="m-icon">😴</div><div class="m-val">7hr</div><div class="m-label">Sleep</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ECG bottom strip -->
+    <div class="ecg-bottom">
+      <svg viewBox="0 0 800 56" preserveAspectRatio="none">
+        <polyline points="0,35 40,35 50,35 55,8 60,50 65,20 70,35 130,35 140,35 145,8 150,50 155,20 160,35 220,35 230,35 235,8 240,50 245,20 250,35 310,35 320,35 325,8 330,50 335,20 340,35 400,35 410,35 415,8 420,50 425,20 430,35 490,35 500,35 505,8 510,50 515,20 520,35 580,35 590,35 595,8 600,50 605,20 610,35 670,35 680,35 685,8 690,50 695,20 700,35 760,35 770,35 775,8 780,50 785,20 790,35 800,35"
+          fill="none" stroke="rgba(72,202,228,.35)" stroke-width="2"/>
+        <polyline points="0,35 40,35 50,35 55,8 60,50 65,20 70,35 130,35 140,35 145,8 150,50 155,20 160,35 220,35 230,35 235,8 240,50 245,20 250,35 310,35 320,35 325,8 330,50 335,20 340,35 400,35 410,35 415,8 420,50 425,20 430,35 490,35 500,35 505,8 510,50 515,20 520,35 580,35 590,35 595,8 600,50 605,20 610,35 670,35 680,35 685,8 690,50 695,20 700,35 760,35 770,35 775,8 780,50 785,20 790,35 800,35"
+          fill="none" stroke="rgba(72,202,228,.35)" stroke-width="2" transform="translate(400,0)"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Quick Nav -->
+  <div class="qnav-strip">
+    <button class="qnav-btn" onclick="showPage('education')">
+      <div class="qnav-icon-wrap qi1">📚</div>
+      <h4>Diabetes Education</h4><p>Articles & guides</p>
+    </button>
+    <button class="qnav-btn" onclick="showPage('diet')">
+      <div class="qnav-icon-wrap qi2">🥗</div>
+      <h4>Diet Plans</h4><p>Meal & nutrition plans</p>
+    </button>
+    <button class="qnav-btn" onclick="showPage('insulin')">
+      <div class="qnav-icon-wrap qi3">💉</div>
+      <h4>Insulin Guide</h4><p>Step-by-step technique</p>
+    </button>
+    <button class="qnav-btn" onclick="showPage('medicine')">
+      <div class="qnav-icon-wrap qi4">💊</div>
+      <h4>Medications</h4><p>Drug info & safety</p>
+    </button>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-n">537M+</div><div class="stat-l">People with Diabetes</div></div>
+    <div class="stat-item"><div class="stat-n">80%</div><div class="stat-l">Complications Preventable</div></div>
+    <div class="stat-item"><div class="stat-n">5</div><div class="stat-l">Learning Sections</div></div>
+    <div class="stat-item"><div class="stat-n">100%</div><div class="stat-l">Free Access</div></div>
+  </div>
+
+  <!-- Introduction -->
+  <div class="sec intro-section">
+    <p class="sec-eyebrow">About This Platform</p>
+    <h2 class="sec-h2">Why Diabetes Education <em>Matters</em></h2>
+    <div class="intro-grid">
+      <div class="intro-body">
+        <p>Diabetes is one of the most serious and rapidly growing chronic diseases worldwide. Millions of patients struggle every day — not because treatment doesn't exist, but because they lack access to reliable, clearly explained information about their own condition.</p>
+        <p>Poor education leads to dangerous outcomes: incorrect diet, missed medications, improper insulin administration, untreated foot wounds. Most of these complications are entirely preventable with the right knowledge.</p>
+        <p>DiabeCare was built to bridge this gap. By centralizing evidence-based medical education, dietary plans, insulin technique guidance, and medication information into one easy-to-use platform, we empower patients to take real control of their health.</p>
+        <div class="fact-cards">
+          <div class="fact-card"><span class="fc-icon">🎯</span><div><h5>Centralized Medical Resource</h5><p>Everything a diabetic patient needs — in one organized, medically reviewed platform.</p></div></div>
+          <div class="fact-card"><span class="fc-icon">👨‍⚕️</span><div><h5>Evidence-Based Content</h5><p>All information follows international diabetes management guidelines (ADA, WHO, IDF).</p></div></div>
+          <div class="fact-card"><span class="fc-icon">🌍</span><div><h5>For All Communities</h5><p>Designed to be accessible to patients, families, and caregivers of all backgrounds and ages.</p></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="complication-heading">⚕️ Major Complications Without Proper Management</div>
+        <div class="comp-grid">
+          <div class="comp-tile"><div class="ct-icon">❤️</div><h4>Heart Disease</h4><p>2× higher risk of heart attack and stroke</p></div>
+          <div class="comp-tile"><div class="ct-icon">🫁</div><h4>Kidney Failure</h4><p>Leading cause of end-stage kidney disease</p></div>
+          <div class="comp-tile"><div class="ct-icon">👁️</div><h4>Blindness</h4><p>Retinopathy — leading cause of adult blindness</p></div>
+          <div class="comp-tile"><div class="ct-icon">🦶</div><h4>Amputations</h4><p>Non-healing ulcers cause 70% of limb amputations</p></div>
+          <div class="comp-tile"><div class="ct-icon">⚡</div><h4>Neuropathy</h4><p>Nerve damage in 50% of long-term patients</p></div>
+          <div class="comp-tile"><div class="ct-icon">🧠</div><h4>Cognitive Decline</h4><p>Increased dementia and depression risk</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ PAGE: EDUCATION ═══════════════════════ -->
+<div id="page-education" class="page">
+  <div class="page-hero-med">
+    <p class="sec-eyebrow">Knowledge Center</p>
+    <h2 class="sec-h2">Diabetes <em style="color:#48cae4">Education</em> Library</h2>
+    <p class="sec-sub">Evidence-based articles covering every aspect of diabetes management.</p>
+    <div class="med-search-bar">
+      <input type="text" id="eduSearch" placeholder="Search articles, topics…" oninput="filterEdu()">
+      <span class="si">🔍</span>
+    </div>
+  </div>
+  <div class="cat-tabs">
+    <button class="cat-tab active" onclick="filterEduCat('all',this)">All Topics</button>
+    <button class="cat-tab" onclick="filterEduCat('basics',this)">Basics</button>
+    <button class="cat-tab" onclick="filterEduCat('monitoring',this)">Monitoring</button>
+    <button class="cat-tab" onclick="filterEduCat('care',this)">Daily Care</button>
+    <button class="cat-tab" onclick="filterEduCat('complications',this)">Complications</button>
+    <button class="cat-tab" onclick="filterEduCat('lifestyle',this)">Lifestyle</button>
+  </div>
+  <div class="edu-cards-wrap">
+    <div class="edu-detail-panel" id="eduDetail">
+      <button class="back-btn" onclick="closeDetail()">Back to Articles</button>
+      <div id="eduDetailBody"></div>
+    </div>
+    <div class="edu-cards-grid" id="eduGrid">
+      <div class="edu-article-card" data-cat="basics" data-id="a1"><div class="eac-top ct1"><span class="eac-badge">Basics</span>📘</div><div class="eac-body"><h3>Understanding Diabetes: Types & Overview</h3><p>Complete introduction to Type 1, Type 2, and gestational diabetes — causes, differences, and global prevalence.</p></div><div class="eac-footer"><button class="read-link" onclick="openDetail('a1')">Read Article</button><span class="eac-meta">8 min · Basics</span></div></div>
+      <div class="edu-article-card" data-cat="basics" data-id="a2"><div class="eac-top ct2"><span class="eac-badge">Basics</span>⚗️</div><div class="eac-body"><h3>Causes & Risk Factors of Diabetes</h3><p>Genetic, lifestyle, and environmental risk factors — and what you can do to reduce your risk.</p></div><div class="eac-footer"><button class="read-link" onclick="openDetail('a2')">Read Article</button><span class="eac-meta">7 min · Basics</span></div></div>
+      <div class="edu-article-card" data-cat="basics" data-id="a3"><div class="eac-top ct3"><span class="eac-badge">Basics</span>🔬</div><div class="eac-body"><h3>Symptoms of Diabetes Explained</h3><p>Early warning signs, symptoms by type, emergency symptoms, and when to seek urgent medical attention.</p></div><div class="eac-footer"><button class="read-link" onclick="openDetail('a3')">Read Article</button><span class="eac-meta">5 min · Basics</span></div></div>
+      <div class="edu-article-card" data-cat="monitoring" data-id="a4"><div class="eac-top ct4"><span class="eac-badge">Monitoring</span>📊</div><div class="eac-body"><h3>Blood Sugar Monitoring Guide</h3><p>How to check glucose at home, understand your readings, target ranges, and use a glucometer correctly.</p></div><div class="eac-footer"><button class="read-link" onclick="openDetail('a4')">Read Article</button><span class="eac-meta">6 min · Monitoring</span></div></div>
+      <div class="edu-article-card" data-cat="care" data-id="a5"><div class="eac-top ct5"><span class="eac-badge">Daily Care</span>🦶</div><div class="eac-body"><h3>Diabetic Foot Care Practices</h3><p>Prevent ulcers and infections with daily inspection routines, proper footwear, and wound care basics.</p></div><div class="eac-footer"><button class="read-link" onclick="openDetail('a5')">Read Article</button><span class="eac-meta">5 min · Care</span></div></div>
+      <div class="edu-article-card" data-cat="lifestyle" data-id="a6"><div class="eac-top ct6"><span class="eac-badge">Lifestyle</span>🏃</div><div class="eac-body"><h3>Exercise & Physical Activity</h3><p>Safe exercises that lower blood sugar, consistency tips, and precautions before physical activity.</p></div><div class="eac-footer"><button class="read-link" onclick="openDetail('a6')">Read Article</button><span class="eac-meta">7 min · Lifestyle</span></div></div>
+      <div class="edu-article-card" data-cat="complications" data-id="a7"><div class="eac-top ct7"><span class="eac-badge">Complications</span>⚠️</div><div class="eac-body"><h3>Preventing Long-Term Complications</h3><p>Retinopathy, neuropathy, nephropathy, and cardiovascular risk — prevention with good control.</p></div><div class="eac-footer"><button class="read-link" onclick="openDetail('a7')">Read Article</button><span class="eac-meta">10 min · Complications</span></div></div>
+      <div class="edu-article-card" data-cat="lifestyle" data-id="a8"><div class="eac-top ct8"><span class="eac-badge">Lifestyle</span>🧘</div><div class="eac-body"><h3>Stress, Sleep & Blood Sugar</h3><p>How stress hormones raise glucose and proven techniques — mindfulness, breathing, sleep hygiene.</p></div><div class="eac-footer"><button class="read-link" onclick="openDetail('a8')">Read Article</button><span class="eac-meta">6 min · Lifestyle</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ PAGE: DIET ═══════════════════════ -->
+<div id="page-diet" class="page">
+  <div class="diet-hero-med">
+    <p class="sec-eyebrow">Nutrition Guide</p>
+    <h2 class="sec-h2">Diabetic-Friendly <em style="color:#48cae4">Diet Plans</em></h2>
+    <p class="sec-sub">Structured meal plans to maintain stable blood sugar levels throughout the day.</p>
+  </div>
+  <div class="diet-tab-row">
+    <div class="dtab active" onclick="switchDiet('standard',this)">🍽️ Standard Plan</div>
+    <div class="dtab" onclick="switchDiet('lowcarb',this)">🥑 Low-Carb Plan</div>
+    <div class="dtab" onclick="switchDiet('vegetarian',this)">🌱 Vegetarian Plan</div>
+    <div class="dtab" onclick="switchDiet('foods',this)">🚦 Food Guide</div>
+    <div class="dtab" onclick="switchDiet('portions',this)">⚖️ Portion Control</div>
+  </div>
+  <div class="diet-content">
+
+    <div class="dpanel active" id="dp-standard">
+      <div class="diet-plan-tip"><div class="dpt-icon">📋</div><div class="dpt-content"><h4>Standard Diabetic Meal Plan</h4><p>Balanced plan for stable blood sugar. Focuses on low-GI carbs, lean proteins, and fiber-rich vegetables. ~1600–1800 kcal/day.</p></div></div>
+      <div class="meal-grid">
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">☀️</span><div><h4>Breakfast</h4><span>7:00 – 8:00 AM</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Oatmeal with blueberries</span><div class="mci-badges"><span class="mci-cal">215 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">2 boiled eggs</span><div class="mci-badges"><span class="mci-cal">140 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Low-fat milk (1 cup)</span><div class="mci-badges"><span class="mci-cal">90 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Unsweetened green tea</span><div class="mci-badges"><span class="mci-cal">5 kcal</span></div></div>
+        </div></div>
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">🌤️</span><div><h4>Mid-Morning Snack</h4><span>10:30 AM</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Apple (1 small)</span><div class="mci-badges"><span class="mci-cal">55 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Almonds (15 pieces)</span><div class="mci-badges"><span class="mci-cal">105 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+        </div></div>
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">🥗</span><div><h4>Lunch</h4><span>12:30 – 1:30 PM</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Grilled chicken (100g)</span><div class="mci-badges"><span class="mci-cal">165 kcal</span><span class="mci-gi gi-l">GI: 0</span></div></div>
+          <div class="mci"><span class="mci-name">Brown rice (½ cup)</span><div class="mci-badges"><span class="mci-cal">110 kcal</span><span class="mci-gi gi-m">Medium GI</span></div></div>
+          <div class="mci"><span class="mci-name">Mixed salad</span><div class="mci-badges"><span class="mci-cal">45 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Lentil soup (1 bowl)</span><div class="mci-badges"><span class="mci-cal">130 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+        </div></div>
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">☕</span><div><h4>Afternoon Snack</h4><span>4:00 PM</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Cucumber + hummus</span><div class="mci-badges"><span class="mci-cal">80 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Herbal tea (unsweetened)</span><div class="mci-badges"><span class="mci-cal">0 kcal</span></div></div>
+        </div></div>
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">🌙</span><div><h4>Dinner</h4><span>7:00 – 8:00 PM</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Baked fish (100g)</span><div class="mci-badges"><span class="mci-cal">120 kcal</span><span class="mci-gi gi-l">GI: 0</span></div></div>
+          <div class="mci"><span class="mci-name">Steamed vegetables</span><div class="mci-badges"><span class="mci-cal">60 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Whole wheat bread (1 slice)</span><div class="mci-badges"><span class="mci-cal">80 kcal</span><span class="mci-gi gi-m">Medium GI</span></div></div>
+          <div class="mci"><span class="mci-name">Low-fat yogurt</span><div class="mci-badges"><span class="mci-cal">80 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+        </div></div>
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">🌛</span><div><h4>Bedtime Snack</h4><span>9:30 PM</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Handful of walnuts</span><div class="mci-badges"><span class="mci-cal">90 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Warm chamomile tea</span><div class="mci-badges"><span class="mci-cal">0 kcal</span></div></div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="dpanel" id="dp-lowcarb">
+      <div class="diet-plan-tip"><div class="dpt-icon">🥑</div><div class="dpt-content"><h4>Low-Carbohydrate Diabetic Plan</h4><p>Under 100g carbs/day to minimize glucose spikes. High healthy fats and lean protein. Highly effective for Type 2 diabetes management.</p></div></div>
+      <div class="meal-grid">
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">☀️</span><div><h4>Breakfast</h4><span>7:30 AM</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Scrambled eggs (3) + spinach</span><div class="mci-badges"><span class="mci-cal">220 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Half avocado</span><div class="mci-badges"><span class="mci-cal">120 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Black coffee (no sugar)</span><div class="mci-badges"><span class="mci-cal">5 kcal</span></div></div>
+        </div></div>
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">🥗</span><div><h4>Lunch</h4><span>1:00 PM</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Tuna salad (olive oil)</span><div class="mci-badges"><span class="mci-cal">265 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Steamed broccoli (1 cup)</span><div class="mci-badges"><span class="mci-cal">55 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+        </div></div>
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">🌙</span><div><h4>Dinner</h4><span>7:00 PM</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Grilled salmon (150g)</span><div class="mci-badges"><span class="mci-cal">245 kcal</span><span class="mci-gi gi-l">GI: 0</span></div></div>
+          <div class="mci"><span class="mci-name">Cauliflower rice</span><div class="mci-badges"><span class="mci-cal">50 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Zucchini & bell peppers</span><div class="mci-badges"><span class="mci-cal">65 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+        </div></div>
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">🥜</span><div><h4>Snacks</h4><span>Between Meals</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Walnuts (10 halves)</span><div class="mci-badges"><span class="mci-cal">130 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Cheese slice (1)</span><div class="mci-badges"><span class="mci-cal">80 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="dpanel" id="dp-vegetarian">
+      <div class="diet-plan-tip"><div class="dpt-icon">🌱</div><div class="dpt-content"><h4>Vegetarian Diabetic Plan</h4><p>Plant-based proteins (lentils, chickpeas, tofu, dairy). High fiber to slow glucose absorption. Ideal for South Asian dietary preferences.</p></div></div>
+      <div class="meal-grid">
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">☀️</span><div><h4>Breakfast</h4><span>7:30 AM</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Vegetable omelette (2 eggs)</span><div class="mci-badges"><span class="mci-cal">180 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Whole wheat toast</span><div class="mci-badges"><span class="mci-cal">80 kcal</span><span class="mci-gi gi-m">Medium GI</span></div></div>
+          <div class="mci"><span class="mci-name">Soy milk (unsweetened)</span><div class="mci-badges"><span class="mci-cal">80 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+        </div></div>
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">🥗</span><div><h4>Lunch</h4><span>1:00 PM</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Chickpea curry</span><div class="mci-badges"><span class="mci-cal">220 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Brown rice (½ cup)</span><div class="mci-badges"><span class="mci-cal">110 kcal</span><span class="mci-gi gi-m">Medium GI</span></div></div>
+          <div class="mci"><span class="mci-name">Low-fat raita</span><div class="mci-badges"><span class="mci-cal">60 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+        </div></div>
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">🌙</span><div><h4>Dinner</h4><span>7:00 PM</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Tofu stir-fry</span><div class="mci-badges"><span class="mci-cal">195 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Quinoa (½ cup)</span><div class="mci-badges"><span class="mci-cal">115 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Steamed greens</span><div class="mci-badges"><span class="mci-cal">40 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+        </div></div>
+        <div class="meal-card-med"><div class="mcm-header"><span class="mh-icon">🍇</span><div><h4>Snacks</h4><span>Between Meals</span></div></div><div class="mcm-items">
+          <div class="mci"><span class="mci-name">Mixed berries (½ cup)</span><div class="mci-badges"><span class="mci-cal">65 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+          <div class="mci"><span class="mci-name">Pumpkin seeds</span><div class="mci-badges"><span class="mci-cal">90 kcal</span><span class="mci-gi gi-l">Low GI</span></div></div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="dpanel" id="dp-foods">
+      <div class="diet-plan-tip"><div class="dpt-icon">🚦</div><div class="dpt-content"><h4>Green Light vs Red Light Foods</h4><p>Understanding which foods stabilize blood sugar vs. which cause dangerous spikes is the foundation of diabetic nutrition.</p></div></div>
+      <div class="food-guide-grid">
+        <div class="fgg-card"><h4>✅ Recommended Foods</h4><div class="fgg-items">
+          <div class="fgi good"><span class="fgi-ico">🥦</span>Non-starchy vegetables (broccoli, spinach)</div>
+          <div class="fgi good"><span class="fgi-ico">🍗</span>Lean proteins (chicken, fish, tofu)</div>
+          <div class="fgi good"><span class="fgi-ico">🫘</span>Legumes (lentils, chickpeas, kidney beans)</div>
+          <div class="fgi good"><span class="fgi-ico">🌾</span>Whole grains (brown rice, quinoa, oats)</div>
+          <div class="fgi good"><span class="fgi-ico">🫐</span>Low-GI fruits (berries, apples, pears)</div>
+          <div class="fgi good"><span class="fgi-ico">🥑</span>Healthy fats (avocado, olive oil, nuts)</div>
+          <div class="fgi good"><span class="fgi-ico">💧</span>Water and herbal teas</div>
+        </div></div>
+        <div class="fgg-card"><h4>❌ Foods to Avoid</h4><div class="fgg-items">
+          <div class="fgi bad"><span class="fgi-ico">🥤</span>Sugary drinks, sodas, packed juices</div>
+          <div class="fgi bad"><span class="fgi-ico">🍰</span>Cakes, pastries, cookies</div>
+          <div class="fgi bad"><span class="fgi-ico">🍟</span>Fried and fast food</div>
+          <div class="fgi bad"><span class="fgi-ico">🍭</span>Candy, sweets, chocolates</div>
+          <div class="fgi bad"><span class="fgi-ico">🍞</span>White bread, white pasta, white rice</div>
+          <div class="fgi bad"><span class="fgi-ico">🧂</span>High-sodium processed snacks</div>
+          <div class="fgi bad"><span class="fgi-ico">🍺</span>Alcohol</div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="dpanel" id="dp-portions">
+      <div class="diet-plan-tip"><div class="dpt-icon">⚖️</div><div class="dpt-content"><h4>Portion Control for Diabetics</h4><p>Even healthy foods raise blood sugar in large amounts. Proper portions are as important as food choice. Use the Plate Method daily.</p></div></div>
+      <div class="portion-grid">
+        <div class="portion-tile"><div class="pt-icon">🍽️</div><h5>The Plate Method</h5><p>½ plate non-starchy veg, ¼ lean protein, ¼ whole grain carbs.</p></div>
+        <div class="portion-tile"><div class="pt-icon">✋</div><h5>Hand Guide</h5><p>Fist = 1 cup carbs. Palm = 1 protein serving. Thumb = 1 tbsp fat.</p></div>
+        <div class="portion-tile"><div class="pt-icon">⏰</div><h5>Meal Timing</h5><p>Eat every 3–4 hours. Never skip breakfast. Avoid late large meals.</p></div>
+        <div class="portion-tile"><div class="pt-icon">🐢</div><h5>Eat Slowly</h5><p>Take 20+ minutes per meal. Thorough chewing improves glucose response.</p></div>
+        <div class="portion-tile"><div class="pt-icon">📏</div><h5>Carb Counting</h5><p>45–60g carbs per main meal. Under 15g per snack. Check food labels.</p></div>
+        <div class="portion-tile"><div class="pt-icon">💧</div><h5>Hydration</h5><p>8–10 glasses of water daily. Dehydration can falsely raise blood glucose.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ PAGE: INSULIN ═══════════════════════ -->
+<div id="page-insulin" class="page">
+  <div class="insulin-hero-med">
+    <p class="sec-eyebrow">Clinical Injection Guide</p>
+    <h2 class="sec-h2">Insulin Injection <em style="color:#90e0ef">Techniques</em></h2>
+    <p class="sec-sub">Safe, step-by-step guidance on administering insulin, choosing injection sites, rotating correctly, and storing insulin.</p>
+  </div>
+  <div class="insulin-body">
+    <p class="sec-eyebrow">Types of Insulin</p>
+    <h3 style="font-family:'Merriweather',serif;font-size:1.3rem;font-weight:700;color:var(--ink);margin-bottom:20px">Understanding Insulin Types & How They Work</h3>
+    <div class="insulin-types-row">
+      <div class="ins-type-card"><div class="itc-icon">⚡</div><div class="itc-label">Rapid-Acting</div><div class="itc-name">Lispro / Aspart / Glulisine</div><div class="itc-onset">Onset: 10–30 min | Peak: 1–3hr</div><div class="itc-color" style="background:#e63946"></div></div>
+      <div class="ins-type-card"><div class="itc-icon">🕐</div><div class="itc-label">Short-Acting</div><div class="itc-name">Regular Insulin (Humulin R)</div><div class="itc-onset">Onset: 30–60 min | Peak: 2–4hr</div><div class="itc-color" style="background:#f4a261"></div></div>
+      <div class="ins-type-card"><div class="itc-icon">🌤️</div><div class="itc-label">Intermediate</div><div class="itc-name">NPH Insulin (Humulin N)</div><div class="itc-onset">Onset: 1–2hr | Peak: 4–12hr</div><div class="itc-color" style="background:#457b9d"></div></div>
+      <div class="ins-type-card"><div class="itc-icon">🌙</div><div class="itc-label">Long-Acting</div><div class="itc-name">Glargine / Detemir / Degludec</div><div class="itc-onset">Onset: 1–2hr | No peak | 20–24hr</div><div class="itc-color" style="background:#2d9e6b"></div></div>
+    </div>
+
+    <div class="steps-heading">Step-by-Step Injection Procedure</div>
+    <div class="injection-steps">
+      <div class="inj-step"><div class="inj-num">1</div><h4>🧼 Wash Your Hands</h4><p>Wash thoroughly with soap and water for 20 seconds. Dry with a clean towel before handling any insulin equipment.</p></div>
+      <div class="inj-step"><div class="inj-num">2</div><h4>🧴 Prepare Insulin</h4><p>Check expiry date. Gently roll cloudy insulin (don't shake). Ensure it's at room temperature for comfort.</p></div>
+      <div class="inj-step"><div class="inj-num">3</div><h4>💉 Draw the Correct Dose</h4><p>Use a new syringe. Inject air equal to dose into vial, then draw insulin. Remove all air bubbles carefully.</p></div>
+      <div class="inj-step"><div class="inj-num">4</div><h4>📍 Choose Injection Site</h4><p>Select from abdomen, outer thigh, upper arm, or buttock. Record previous site in your rotation log.</p></div>
+      <div class="inj-step"><div class="inj-num">5</div><h4>🧽 Clean the Skin</h4><p>Wipe with an alcohol swab. Wait 30 full seconds for the area to dry completely before injecting.</p></div>
+      <div class="inj-step"><div class="inj-num">6</div><h4>📐 Pinch & Insert</h4><p>Pinch a 2–3cm fold. Insert at 90° (or 45° for thin patients). Push plunger slowly over 5–10 seconds.</p></div>
+      <div class="inj-step"><div class="inj-num">7</div><h4>⏱️ Hold & Withdraw</h4><p>Keep needle in place for 10 seconds after injecting, then withdraw smoothly. This prevents leakage.</p></div>
+      <div class="inj-step"><div class="inj-num">8</div><h4>🔒 Safe Disposal</h4><p>Place used needle directly into a sharps container. Never recap by hand. Never reuse syringes.</p></div>
+    </div>
+
+    <div class="sites-block">
+      <h3>Injection Site Selection & Rotation</h3>
+      <p class="sb-sub">Rotating sites every injection prevents lipodystrophy (fatty lumps) which impairs insulin absorption. Keep a written rotation log.</p>
+      <div class="sites-grid-med">
+        <div class="site-tile"><div class="st-ico">🫁</div><h5>Abdomen</h5><p>5cm from navel. Fastest absorption. Best for mealtime rapid insulin.</p><span class="absorb-badge ab-fast">Fastest</span></div>
+        <div class="site-tile"><div class="st-ico">🦵</div><h5>Outer Thigh</h5><p>Outer front area only. Avoid inner thigh. Good for bedtime insulin.</p><span class="absorb-badge ab-slow">Slowest</span></div>
+        <div class="site-tile"><div class="st-ico">💪</div><h5>Upper Outer Arm</h5><p>Back of upper arm. Medium absorption. May need help.</p><span class="absorb-badge ab-med">Medium</span></div>
+        <div class="site-tile"><div class="st-ico">🍑</div><h5>Upper Buttock</h5><p>Outside upper area. Relatively painless. Good for basal insulin.</p><span class="absorb-badge ab-slow">Slow</span></div>
+      </div>
+    </div>
+
+    <p class="sec-eyebrow" style="margin-bottom:14px">Storage Guidelines</p>
+    <div class="storage-grid-med">
+      <div class="stor-card"><div class="sc-ico">❄️</div><h5>Unopened Insulin</h5><p>Refrigerate at 2–8°C. Never freeze. Valid until expiry date.</p></div>
+      <div class="stor-card"><div class="sc-ico">🌡️</div><h5>Opened Vials</h5><p>Room temperature below 30°C. Use within 28–30 days of opening.</p></div>
+      <div class="stor-card"><div class="sc-ico">☀️</div><h5>Avoid Heat & Light</h5><p>Never leave in a hot car or direct sunlight — destroys potency.</p></div>
+      <div class="stor-card"><div class="sc-ico">✈️</div><h5>Traveling</h5><p>Use insulated insulin case. Always carry in cabin luggage.</p></div>
+      <div class="stor-card"><div class="sc-ico">👁️</div><h5>Inspect Before Use</h5><p>Check for color change or particles. If in doubt, discard.</p></div>
+      <div class="stor-card"><div class="sc-ico">📅</div><h5>Check Expiry</h5><p>Always verify expiry date. Expired insulin is unsafe and ineffective.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ PAGE: MEDICINE ═══════════════════════ -->
+<div id="page-medicine" class="page">
+  <div class="med-page-hero">
+    <p class="sec-eyebrow">Pharmacology Guide</p>
+    <h2 class="sec-h2">Diabetes <em style="color:#c77dff">Medications</em></h2>
+    <p class="sec-sub">Understand how your medications work, dosage, side effects, and important safety warnings.</p>
+  </div>
+  <div class="med-filter-row">
+    <button class="mfbtn active" onclick="filterMed('all',this)">All Medications</button>
+    <button class="mfbtn" onclick="filterMed('oral',this)">Oral</button>
+    <button class="mfbtn" onclick="filterMed('injectable',this)">Injectable</button>
+    <button class="mfbtn" onclick="filterMed('insulin',this)">Insulin</button>
+  </div>
+  <div class="med-cards-wrap">
+    <div class="med-cards-grid" id="medGrid">
+      <div class="drug-card" data-type="oral"><div class="drug-head"><div class="drug-icon-ring di1">💊</div><div><h3>Metformin</h3><div class="dh-generic">Glucophage, Glumetza</div><span class="drug-type-badge dtb-oral">Oral</span></div></div><div class="drug-body">
+        <div class="drug-row"><span class="dri">🎯</span><div><strong>Mechanism: </strong><span>Reduces liver glucose production and improves muscle insulin sensitivity.</span></div></div>
+        <div class="drug-row"><span class="dri">🕐</span><div><strong>Dosage: </strong><span>500–2000mg/day with food. Take with meals to reduce GI side effects.</span></div></div>
+        <div class="drug-row"><span class="dri">✅</span><div><strong>Benefits: </strong><span>Weight-neutral, low hypo risk, heart protective, inexpensive.</span></div></div>
+        <div class="drug-row"><span class="dri">⚡</span><div><strong>Side effects: </strong><span>Nausea, diarrhea (temporary), metallic taste.</span></div></div>
+        <div class="drug-caution">⚠️ Contraindicated if eGFR &lt;30. Hold before contrast imaging. Monitor vitamin B12.</div>
+        <div class="drug-tags"><span>Alcohol</span><span>Contrast dye</span><span>Topiramate</span></div>
+      </div></div>
+
+      <div class="drug-card" data-type="oral"><div class="drug-head"><div class="drug-icon-ring di2">💊</div><div><h3>Glipizide / Gliclazide</h3><div class="dh-generic">Glucotrol / Diamicron</div><span class="drug-type-badge dtb-oral">Oral – Sulfonylurea</span></div></div><div class="drug-body">
+        <div class="drug-row"><span class="dri">🎯</span><div><strong>Mechanism: </strong><span>Stimulates pancreatic beta cells to release more insulin.</span></div></div>
+        <div class="drug-row"><span class="dri">🕐</span><div><strong>Dosage: </strong><span>5mg once daily, 30 min before meal. Max 20mg/day.</span></div></div>
+        <div class="drug-row"><span class="dri">✅</span><div><strong>Benefits: </strong><span>Effective glucose lowering, inexpensive, well-established.</span></div></div>
+        <div class="drug-row"><span class="dri">⚡</span><div><strong>Side effects: </strong><span>Hypoglycemia (if meal skipped), weight gain.</span></div></div>
+        <div class="drug-caution">⚠️ Must eat after taking. Avoid alcohol. Elderly at higher hypoglycemia risk.</div>
+        <div class="drug-tags"><span>Alcohol</span><span>NSAIDs</span><span>Warfarin</span></div>
+      </div></div>
+
+      <div class="drug-card" data-type="oral"><div class="drug-head"><div class="drug-icon-ring di3">💊</div><div><h3>SGLT-2 Inhibitors</h3><div class="dh-generic">Dapagliflozin, Empagliflozin</div><span class="drug-type-badge dtb-oral">Oral – Modern</span></div></div><div class="drug-body">
+        <div class="drug-row"><span class="dri">🎯</span><div><strong>Mechanism: </strong><span>Blocks kidney SGLT-2 transporter, excreting excess glucose in urine.</span></div></div>
+        <div class="drug-row"><span class="dri">🕐</span><div><strong>Dosage: </strong><span>10mg once daily in the morning, with or without food.</span></div></div>
+        <div class="drug-row"><span class="dri">✅</span><div><strong>Benefits: </strong><span>Weight loss, BP reduction, heart and kidney protection.</span></div></div>
+        <div class="drug-row"><span class="dri">⚡</span><div><strong>Side effects: </strong><span>Genital infections, increased urination, rare DKA.</span></div></div>
+        <div class="drug-caution">⚠️ Hold before surgery. Not for recurrent UTI patients. Stay well hydrated.</div>
+        <div class="drug-tags"><span>Diuretics</span><span>Insulin</span><span>Loop diuretics</span></div>
+      </div></div>
+
+      <div class="drug-card" data-type="oral"><div class="drug-head"><div class="drug-icon-ring di4">💊</div><div><h3>DPP-4 Inhibitors</h3><div class="dh-generic">Sitagliptin (Januvia), Saxagliptin</div><span class="drug-type-badge dtb-oral">Oral – Gliptin</span></div></div><div class="drug-body">
+        <div class="drug-row"><span class="dri">🎯</span><div><strong>Mechanism: </strong><span>Blocks DPP-4 enzyme, increasing natural GLP-1 to stimulate insulin only when glucose is high.</span></div></div>
+        <div class="drug-row"><span class="dri">🕐</span><div><strong>Dosage: </strong><span>100mg once daily, any time, with or without food.</span></div></div>
+        <div class="drug-row"><span class="dri">✅</span><div><strong>Benefits: </strong><span>Weight neutral, very low hypoglycemia risk, well-tolerated.</span></div></div>
+        <div class="drug-row"><span class="dri">⚡</span><div><strong>Side effects: </strong><span>Mild respiratory infection, rare pancreatitis, rare joint pain.</span></div></div>
+        <div class="drug-caution">⚠️ Dose reduce in kidney disease. Report severe joint pain or abdominal pain.</div>
+        <div class="drug-tags"><span>Cyclosporine</span><span>Ketoconazole</span></div>
+      </div></div>
+
+      <div class="drug-card" data-type="injectable"><div class="drug-head"><div class="drug-icon-ring di5">💉</div><div><h3>GLP-1 Receptor Agonists</h3><div class="dh-generic">Semaglutide (Ozempic), Liraglutide</div><span class="drug-type-badge dtb-inject">Injectable</span></div></div><div class="drug-body">
+        <div class="drug-row"><span class="dri">🎯</span><div><strong>Mechanism: </strong><span>Mimics GLP-1 hormone to stimulate insulin, suppress glucagon, and slow gastric emptying.</span></div></div>
+        <div class="drug-row"><span class="dri">🕐</span><div><strong>Dosage: </strong><span>Weekly SC injection (semaglutide) or daily (liraglutide). Start low, titrate.</span></div></div>
+        <div class="drug-row"><span class="dri">✅</span><div><strong>Benefits: </strong><span>Significant weight loss, cardiovascular and kidney protection.</span></div></div>
+        <div class="drug-row"><span class="dri">⚡</span><div><strong>Side effects: </strong><span>Nausea, vomiting (initial), decreased appetite.</span></div></div>
+        <div class="drug-caution">⚠️ Contraindicated with thyroid cancer history. Report abdominal pain immediately.</div>
+        <div class="drug-tags"><span>Oral medications (delayed absorption)</span><span>Warfarin</span></div>
+      </div></div>
+
+      <div class="drug-card" data-type="insulin"><div class="drug-head"><div class="drug-icon-ring di6">💉</div><div><h3>Basal Insulin</h3><div class="dh-generic">Glargine (Lantus), Detemir, Degludec</div><span class="drug-type-badge dtb-insulin">Insulin</span></div></div><div class="drug-body">
+        <div class="drug-row"><span class="dri">🎯</span><div><strong>Mechanism: </strong><span>Provides steady 18–24hr background insulin to suppress fasting glucose.</span></div></div>
+        <div class="drug-row"><span class="dri">🕐</span><div><strong>Dosage: </strong><span>Once daily SC injection, same time each day. Start 10 units, adjust with physician.</span></div></div>
+        <div class="drug-row"><span class="dri">✅</span><div><strong>Benefits: </strong><span>Smooth 24-hour coverage, no pronounced peak, flexible timing.</span></div></div>
+        <div class="drug-row"><span class="dri">⚡</span><div><strong>Side effects: </strong><span>Hypoglycemia, weight gain, injection site reactions.</span></div></div>
+        <div class="drug-caution">⚠️ Never mix Glargine with other insulins. Refrigerate unopened. Rotate injection sites.</div>
+        <div class="drug-tags"><span>Alcohol</span><span>Beta-blockers</span><span>Corticosteroids</span></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ PAGE: GOAL ═══════════════════════ -->
+<div id="page-goal" class="page">
+  <div class="goal-hero-med">
+    <p class="sec-eyebrow">Our Mission</p>
+    <h2 class="sec-h2">The Purpose Behind <em style="color:#48cae4">DiabeCare</em></h2>
+    <p class="sec-sub">Bridging the gap between medical knowledge and everyday patients — making quality diabetes education accessible to everyone.</p>
+  </div>
+  <div class="goals-grid-med">
+    <div class="goal-card-med" data-num="01"><div class="gc-icon">🔬</div><h3>Improve Diabetes Awareness</h3><p>Millions live with undiagnosed or poorly managed diabetes. DiabeCare helps people recognize symptoms early and fully understand their condition.</p></div>
+    <div class="goal-card-med" data-num="02"><div class="gc-icon">📚</div><h3>Centralize Quality Information</h3><p>Diabetes education is scattered and often contradictory. We bring everything into one organized platform designed for real patients, not just clinicians.</p></div>
+    <div class="goal-card-med" data-num="03"><div class="gc-icon">💪</div><h3>Empower Self-Management</h3><p>Best outcomes happen when patients actively participate in their own care. Education gives them the tools to manage their condition confidently.</p></div>
+    <div class="goal-card-med" data-num="04"><div class="gc-icon">🛡️</div><h3>Reduce Preventable Complications</h3><p>Most diabetic complications are preventable. Our platform helps patients take the daily steps that genuinely protect their long-term health.</p></div>
+    <div class="goal-card-med" data-num="05"><div class="gc-icon">👨‍👩‍👧</div><h3>Support Families & Caregivers</h3><p>Diabetes affects the whole family. DiabeCare provides guidance so caregivers can provide the right support at home.</p></div>
+    <div class="goal-card-med" data-num="06"><div class="gc-icon">🌍</div><h3>Universal Free Access</h3><p>Quality health education should not be behind paywalls. DiabeCare is 100% free, available on any device, anywhere in the world.</p></div>
+  </div>
+  <div class="features-sec">
+    <p class="sec-eyebrow">Platform Features</p>
+    <h2 class="sec-h2">What DiabeCare <em>Offers</em></h2>
+    <div class="features-grid">
+      <div class="feat-tile"><div class="ft-icon">📚</div><h4>Education Library</h4><p>Searchable, categorized articles covering all aspects of diabetes from basics to complication prevention.</p></div>
+      <div class="feat-tile"><div class="ft-icon">🥗</div><h4>Structured Diet Plans</h4><p>Three complete meal plans with calorie counts, GI ratings, food guides, and portion control tips.</p></div>
+      <div class="feat-tile"><div class="ft-icon">💉</div><h4>Insulin Technique Guide</h4><p>8-step injection procedure, 4 site options with absorption info, and complete insulin storage guidelines.</p></div>
+      <div class="feat-tile"><div class="ft-icon">💊</div><h4>Medication Database</h4><p>6 drug classes with mechanism, dosage, benefits, side effects, interactions, and safety warnings.</p></div>
+      <div class="feat-tile"><div class="ft-icon">📱</div><h4>Mobile Responsive</h4><p>Works perfectly on phones, tablets, and desktops without any app download required.</p></div>
+      <div class="feat-tile"><div class="ft-icon">🔍</div><h4>Search & Filter</h4><p>Real-time search and category filtering across all sections to find exactly what you need quickly.</p></div>
+    </div>
+  </div>
+  <div class="impact-strip">
+    <h2>Making a Real Difference</h2>
+    <p>By making diabetes education freely accessible, DiabeCare contributes to the global effort to improve outcomes for hundreds of millions of people.</p>
+    <div class="impact-nums">
+      <div class="in-item"><div class="in-n">537M</div><div class="in-l">People with Diabetes</div></div>
+      <div class="in-item"><div class="in-n">80%</div><div class="in-l">Complications Preventable</div></div>
+      <div class="in-item"><div class="in-n">1 in 2</div><div class="in-l">Cases Undiagnosed</div></div>
+      <div class="in-item"><div class="in-n">Free</div><div class="in-l">Always & Forever</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="foot-disclaimer">⚕️ <strong style="color:rgba(255,255,255,.6)">Medical Disclaimer:</strong> DiabeCare provides educational information only. Always consult a qualified healthcare professional before changing your treatment plan, medications, or lifestyle.</div>
+  <div class="foot-grid">
+    <div>
+      <div class="foot-brand-logo"><div class="fbl-cross">✚</div><div class="fbl-name">Diabe<span>Care</span></div></div>
+      <p class="foot-desc">A comprehensive digital platform providing trusted, evidence-based diabetes education for patients, families, and caregivers worldwide.</p>
+    </div>
+    <div class="foot-col"><h5>Sections</h5><ul>
+      <li><a onclick="showPage('home')">Home</a></li>
+      <li><a onclick="showPage('education')">Education</a></li>
+      <li><a onclick="showPage('diet')">Diet Plans</a></li>
+      <li><a onclick="showPage('insulin')">Insulin Guide</a></li>
+      <li><a onclick="showPage('medicine')">Medicines</a></li>
+    </ul></div>
+    <div class="foot-col"><h5>Topics</h5><ul>
+      <li><a>Type 1 Diabetes</a></li>
+      <li><a>Type 2 Diabetes</a></li>
+      <li><a>Blood Sugar Control</a></li>
+      <li><a>Foot Care</a></li>
+      <li><a>Complication Prevention</a></li>
+    </ul></div>
+    <div class="foot-col"><h5>About</h5><ul>
+      <li><a onclick="showPage('goal')">Our Goal</a></li>
+      <li><a>Contact Us</a></li>
+      <li><a>Privacy Policy</a></li>
+      <li><a>Accessibility</a></li>
+    </ul></div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2025 DiabeCare Diabetes Education Platform. All rights reserved.</span>
+    <div class="med-badge">✚ Medically Reviewed Content</div>
+  </div>
+</footer>
+
+<script>
+// ── NAVIGATION ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-menu a').forEach(a => a.classList.remove('active'));
+  const el = document.getElementById('nl-' + id);
+  if(el) el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('nav').classList.remove('open');
+}
+function toggleNav() {
+  document.getElementById('nav').classList.toggle('open');
+}
+
+// ── DIET TABS ──
+function switchDiet(id, el) {
+  document.querySelectorAll('.dtab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.dpanel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('dp-' + id).classList.add('active');
+}
+
+// ── MEDICINE FILTER ──
+function filterMed(type, el) {
+  document.querySelectorAll('.mfbtn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.drug-card').forEach(c => {
+    c.style.display = (type === 'all' || c.dataset.type === type) ? '' : 'none';
+  });
+}
+
+// ── EDUCATION ──
+function filterEdu() {
+  const q = document.getElementById('eduSearch').value.toLowerCase();
+  document.querySelectorAll('.edu-article-card').forEach(c => {
+    c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+function filterEduCat(cat, el) {
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.edu-article-card').forEach(c => {
+    c.style.display = (cat === 'all' || c.dataset.cat === cat) ? '' : 'none';
+  });
+}
+
+const articles = {
+  a1:{title:'Understanding Diabetes: Types & Overview',body:`<p>Diabetes mellitus is a group of metabolic diseases characterized by chronically elevated blood glucose (hyperglycemia) due to defects in insulin secretion, action, or both. It affects over 537 million adults worldwide.</p><h4>Type 1 Diabetes</h4><p>An autoimmune condition where the immune system destroys insulin-producing beta cells in the pancreas. Requires lifelong insulin therapy. Accounts for 5–10% of all cases.</p><div class="info-block"><p>📌 Type 1 is not caused by diet or lifestyle choices. It involves genetic predisposition combined with environmental triggers such as viral infections.</p></div><h4>Type 2 Diabetes</h4><p>The most common form (90–95% of cases). Body cells become resistant to insulin and/or the pancreas doesn't produce enough. Strongly linked to obesity, inactivity, and family history.</p><h4>Gestational Diabetes</h4><p>Develops during pregnancy due to hormonal insulin resistance. Usually resolves after delivery but significantly increases the mother's lifetime risk of Type 2 diabetes.</p><h4>Common Symptoms</h4><ul><li>Frequent urination (polyuria)</li><li>Excessive thirst (polydipsia)</li><li>Unexplained weight loss</li><li>Blurred vision</li><li>Fatigue and weakness</li><li>Slow-healing wounds or infections</li><li>Tingling or numbness in hands/feet</li></ul><div class="warn-block"><p>⚠️ If you notice frequent urination combined with excessive thirst, consult your doctor for blood sugar testing immediately.</p></div>`},
+  a2:{title:'Causes & Risk Factors of Diabetes',body:`<p>Diabetes has different causes depending on the type, but all involve problems with how the body produces or uses insulin.</p><h4>Type 1 — Autoimmune Causes</h4><p>An immune reaction destroys beta cells. The exact trigger is unknown but involves genetic vulnerability and environmental factors like viral infections. It is NOT caused by diet or lifestyle.</p><h4>Type 2 — Key Risk Factors</h4><ul><li><strong>Overweight/Obesity:</strong> Excess body fat (especially abdominal) causes insulin resistance — the most important modifiable risk factor.</li><li><strong>Physical Inactivity:</strong> Sedentary lifestyle greatly raises risk.</li><li><strong>Family History:</strong> Parent or sibling with Type 2 significantly increases risk.</li><li><strong>Age:</strong> Risk rises after 45, though increasingly seen in younger populations.</li><li><strong>Ethnicity:</strong> South Asian, African, Hispanic, and Middle Eastern populations at higher risk.</li><li><strong>Gestational Diabetes History:</strong> Increases future Type 2 risk.</li><li><strong>Prediabetes:</strong> Impaired fasting glucose or glucose tolerance.</li></ul><div class="info-block"><p>📌 Up to 70% of Type 2 cases can be prevented with just 5–7% weight loss and 150 minutes of physical activity per week.</p></div>`},
+  a3:{title:'Symptoms of Diabetes Explained',body:`<p>Recognizing symptoms early is crucial. Some people with Type 2 have no symptoms at all, which is why screening is important for anyone with risk factors.</p><h4>Classic Symptoms</h4><ul><li><strong>Polyuria (Frequent urination):</strong> Kidneys filter excess glucose by producing more urine — every 1–2 hours, including at night.</li><li><strong>Polydipsia (Excessive thirst):</strong> Caused by dehydration from frequent urination.</li><li><strong>Polyphagia (Increased hunger):</strong> Cells can't absorb glucose, so the body craves more food even after eating.</li><li><strong>Unexplained weight loss:</strong> More common in Type 1 — body breaks down fat and muscle for energy.</li></ul><h4>Additional Symptoms</h4><ul><li>Blurred vision</li><li>Fatigue and weakness</li><li>Slow-healing cuts and bruises</li><li>Frequent infections (skin, gum, urinary, vaginal)</li><li>Tingling or numbness in hands/feet (neuropathy)</li><li>Dark patches in body folds (sign of insulin resistance)</li></ul><div class="danger-block"><p>🚨 Seek emergency care immediately for: extreme confusion, rapid deep breathing, fruity/acetone breath (DKA sign), severe vomiting, or blood sugar &gt;400 or &lt;50 mg/dL.</p></div>`},
+  a4:{title:'Blood Sugar Monitoring Guide',body:`<p>Regular glucose monitoring helps you understand how food, exercise, medications, and stress affect your blood sugar throughout the day.</p><h4>Target Blood Sugar Ranges</h4><ul><li><strong>Fasting (before breakfast):</strong> 80–130 mg/dL</li><li><strong>2 hours after meals:</strong> Less than 180 mg/dL</li><li><strong>HbA1c (3-month average):</strong> Less than 7%</li><li><strong>Bedtime:</strong> 100–140 mg/dL</li></ul><div class="info-block"><p>📌 Individual targets vary for elderly patients, pregnant women, and children. Always follow your doctor's specific guidance.</p></div><h4>When to Test</h4><ul><li>Before breakfast (daily fasting reading)</li><li>2 hours after each major meal</li><li>Before bed</li><li>Before and after exercise</li><li>When feeling dizzy, sweaty, or confused</li><li>Before driving</li></ul><h4>How to Use a Glucometer</h4><ul><li>Wash and dry hands thoroughly first</li><li>Insert fresh, unexpired test strip into the meter</li><li>Prick the side of a fingertip with a lancet</li><li>Apply a small blood drop to the strip pad</li><li>Wait for the result (~5 seconds)</li><li>Record result with time and date in a logbook or app</li><li>Dispose of lancet safely into a sharps container</li></ul>`},
+  a5:{title:'Diabetic Foot Care Practices',body:`<p>Diabetes damages nerves (neuropathy) and blood vessels in the feet, reducing sensation and healing. A small cut that goes unnoticed can develop into a serious ulcer. Diabetic foot problems are the leading cause of non-traumatic amputations worldwide.</p><h4>Daily Inspection Routine</h4><ul><li>Inspect both feet every single day — tops, soles, heels, between all toes</li><li>Use a mirror or ask someone to help see areas you can't</li><li>Look for: cuts, blisters, redness, swelling, warmth, discoloration</li><li>Don't rely on pain — neuropathy means you may not feel injuries</li></ul><h4>Washing & Moisturizing</h4><ul><li>Wash daily with mild soap and lukewarm water (test temperature with elbow)</li><li>Dry thoroughly, especially between toes</li><li>Apply moisturizer to tops and soles (not between toes)</li></ul><h4>Footwear Rules</h4><ul><li>Never walk barefoot — even indoors, wear slippers</li><li>Well-fitting shoes with soft insoles, no tight seams</li><li>Check inside shoes before wearing</li><li>Clean, dry, seamless cotton socks</li></ul><div class="danger-block"><p>🚨 See your doctor immediately for: any wound not healing within 24–48 hours, redness or swelling, pus, black tissue, or increasing warmth in the foot.</p></div>`},
+  a6:{title:'Exercise & Physical Activity for Diabetics',body:`<p>Exercise is one of the most powerful tools for managing diabetes. It makes muscles more sensitive to insulin, helping glucose enter cells more efficiently.</p><h4>Benefits of Exercise</h4><ul><li>Lowers blood glucose (during and after exercise)</li><li>Improves insulin sensitivity for 24–72 hours</li><li>Helps with weight management</li><li>Lowers blood pressure and improves cholesterol</li><li>Strengthens the heart</li><li>Reduces stress, anxiety, and depression</li></ul><h4>Recommended Exercise</h4><ul><li><strong>Aerobic:</strong> 150 min/week moderate intensity (brisk walking, swimming, cycling)</li><li><strong>Resistance:</strong> 2–3 times/week (weights, resistance bands, bodyweight)</li><li><strong>Flexibility:</strong> Daily gentle stretching or yoga</li></ul><h4>Safety Tips</h4><ul><li>Check blood sugar before: don't exercise if &lt;100 or &gt;250 mg/dL</li><li>If glucose &lt;100: eat a small 15g carb snack first</li><li>Carry fast-acting glucose (glucose tablets, juice)</li><li>Wear proper footwear and inspect feet after exercise</li></ul><div class="info-block"><p>📌 Even 10-minute walks after each meal significantly reduce post-meal blood sugar spikes. Consistency matters more than intensity.</p></div>`},
+  a7:{title:'Preventing Long-Term Complications',body:`<p>Sustained high blood sugar damages blood vessels and nerves throughout the body. Most complications are preventable with good glucose control and regular monitoring.</p><h4>Major Long-Term Complications</h4><ul><li><strong>Diabetic Retinopathy:</strong> Damage to retinal blood vessels, potentially causing blindness. Annual dilated eye exams are essential.</li><li><strong>Diabetic Nephropathy:</strong> Kidney damage leading to kidney failure. Annual urine albumin and creatinine tests needed.</li><li><strong>Diabetic Neuropathy:</strong> Nerve damage causing numbness, tingling, burning pain — most commonly in feet and hands.</li><li><strong>Cardiovascular Disease:</strong> Doubles risk of heart attack and stroke. Control blood pressure, cholesterol, quit smoking.</li><li><strong>Diabetic Foot Problems:</strong> Neuropathy + poor circulation = non-healing ulcers. Daily foot care is critical.</li></ul><h4>The ABC Prevention Rule</h4><ul><li><strong>A — HbA1c:</strong> Keep below 7%</li><li><strong>B — Blood Pressure:</strong> Target below 130/80 mmHg</li><li><strong>C — Cholesterol:</strong> LDL below 100 mg/dL</li><li><strong>S — Smoking:</strong> Quit immediately</li></ul><div class="info-block"><p>📌 Reducing HbA1c by just 1% decreases kidney and eye complication risk by 30–35% and heart risk by 14–16%.</p></div>`},
+  a8:{title:'Stress, Sleep & Blood Sugar Control',body:`<p>Stress directly affects blood glucose through hormonal mechanisms. Both physical and emotional stress can significantly raise blood sugar levels.</p><h4>How Stress Raises Blood Sugar</h4><p>When stressed, the body releases cortisol and adrenaline — "fight or flight" hormones that signal the liver to release stored glucose. In diabetes, this glucose cannot be cleared efficiently, causing spikes unrelated to food.</p><ul><li>Emotional stress (work, relationships, finances) raises glucose</li><li>Physical stress (illness, injury, surgery) often causes significant elevation</li><li>Stress leads to poor choices — skipping medication, comfort eating, less exercise</li></ul><h4>Stress Management Techniques</h4><ul><li><strong>Deep breathing:</strong> 4-7-8 technique — inhale 4s, hold 7s, exhale 8s</li><li><strong>Regular exercise:</strong> Natural, reliable stress reducer</li><li><strong>Mindfulness meditation:</strong> 10–15 minutes daily using apps like Headspace or Calm</li><li><strong>Social support:</strong> Talk to family, friends, or a diabetes support group</li><li><strong>Sleep hygiene:</strong> 7–9 hours nightly, consistent schedule</li></ul><h4>Sleep & Blood Sugar</h4><p>Poor sleep raises cortisol and insulin resistance. Even one bad night can raise next-day glucose by 10–15 mg/dL. Maintain a consistent sleep schedule and avoid screens 1 hour before bed.</p><div class="info-block"><p>📌 Diabetes distress is experienced by 30–40% of patients. It is real and treatable. A mental health professional specializing in chronic illness can make a significant difference.</p></div>`}
+};
+
+function openDetail(id) {
+  const a = articles[id];
+  if(!a) return;
+  document.getElementById('eduDetailBody').innerHTML = '<h2>' + a.title + '</h2>' + a.body;
+  const d = document.getElementById('eduDetail');
+  d.classList.add('open');
+  d.scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('eduGrid').style.display = 'none';
+  document.querySelector('.cat-tabs').style.display = 'none';
+  document.querySelector('.med-search-bar').style.display = 'none';
+}
+function closeDetail() {
+  document.getElementById('eduDetail').classList.remove('open');
+  document.getElementById('eduGrid').style.display = '';
+  document.querySelector('.cat-tabs').style.display = '';
+  document.querySelector('.med-search-bar').style.display = '';
+  document.querySelector('.edu-cards-wrap').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
